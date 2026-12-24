@@ -21,6 +21,7 @@ The project is named `ai-software-factory`, but the package is `factory`, in `sr
 - Some tests: `just test -k config`
 - Lint and format check, changes nothing: `just lint`
 - Fix and format: `just format`
+- Local platform: `just up` (keeps running until Ctrl-C), `just secrets`, `just down`
 
 ## Conventions
 
@@ -28,6 +29,8 @@ The project is named `ai-software-factory`, but the package is `factory`, in `sr
 - A new setting also goes in `.env.example`, without a value, and in `VALID` in `tests/test_config.py`.
 - Tests don't depend on the developer's own environment: set variables with `monkeypatch`.
 - Type hints on every function, including tests.
+- In scripts, always pass `--context` to `kubectl` and `tilt`, so they can't act on another cluster.
+- Each component gets its own Kubernetes Secret with only the keys it needs. They are listed in the `secrets` recipe.
 
 ## Gotchas
 

@@ -4,8 +4,8 @@ Turns tickets into draft pull requests with AI agents. Move a card on a GitHub P
 "Ready for agent": one agent writes the code, another reviews it, and a person decides whether to
 merge.
 
-**Status:** early development. The Python project and its settings exist; the workflow, the agents
-and the local cluster do not yet.
+**Status:** early development. The Python project and an empty local cluster exist; the workflow and
+the agents do not yet.
 
 ## Design
 
@@ -25,6 +25,21 @@ just test     # run the tests
 just lint     # check lint rules and formatting
 just format   # fix and format the code
 ```
+
+## Local platform
+
+You also need Docker (running), [kind](https://kind.sigs.k8s.io/), [Tilt](https://tilt.dev/) and
+kubectl. Copy `.env.example` to `.env` and fill in at least `ANTHROPIC_API_KEY` and
+`LITELLM_MASTER_KEY`.
+
+```
+just up        # create the cluster, load the secrets and start Tilt
+just secrets   # load the secrets again after editing .env
+just down      # delete the cluster and everything in it
+```
+
+The Tilt dashboard is at http://localhost:10350. Ctrl-C stops Tilt but leaves the cluster running.
+`just up` switches your current kubectl context to `kind-factory`.
 
 ## Configuration
 
