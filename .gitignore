@@ -1,0 +1,20 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+dist/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
