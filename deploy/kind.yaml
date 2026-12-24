@@ -1,0 +1,9 @@
+# The local Kubernetes cluster: one node, running as a Docker container.
+# The justfile names it, creates it and deletes it.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    # Pinned so that everyone gets the same Kubernetes version. This is the default image of
+    # kind 0.33.0: when upgrading kind, take the new one from its release notes.
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
