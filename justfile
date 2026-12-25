@@ -24,6 +24,7 @@ format:
 
 # Start the local platform; Ctrl-C stops Tilt and leaves the cluster running
 up: _cluster secrets
+    @echo "Temporal UI at http://localhost:8233/ once Temporal is ready"
     tilt up --context {{ context }}
 
 # Create the cluster if it is missing
