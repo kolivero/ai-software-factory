@@ -1,0 +1,46 @@
+# Temporal dev server: one container with the server and its web UI, for local use only.
+# It keeps everything in memory, so restarting the pod loses all workflows.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: temporal
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: temporal
+  template:
+    metadata:
+      labels:
+        app: temporal
+    spec:
+      containers:
+        - name: temporal
+          image: temporalio/temporal:1.11.0
+          # Listen on all addresses; the default is localhost, which other pods cannot reach
+          args: ["server", "start-dev", "--ip", "0.0.0.0"]
+          ports:
+            - name: grpc
+              containerPort: 7233
+            - name: ui
+              containerPort: 8233
+          # Gets no traffic through the Service until the server accepts connections
+          readinessProbe:
+            tcpSocket:
+              port: grpc
+---
+# Other pods reach the server as temporal:7233
+apiVersion: v1
+kind: Service
+metadata:
+  name: temporal
+spec:
+  selector:
+    app: temporal
+  ports:
+    - name: grpc
+      port: 7233
+      targetPort: grpc
+    - name: ui
+      port: 8233
+      targetPort: ui

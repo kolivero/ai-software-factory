@@ -4,8 +4,8 @@ Turns tickets into draft pull requests with AI agents. Move a card on a GitHub P
 "Ready for agent": one agent writes the code, another reviews it, and a person decides whether to
 merge.
 
-**Status:** early development. The Python project and an empty local cluster exist; the workflow and
-the agents do not yet.
+**Status:** early development. The Python project and a local cluster running Temporal exist; the
+workflow and the agents do not yet.
 
 ## Design
 
@@ -38,7 +38,8 @@ just secrets   # load the secrets again after editing .env
 just down      # delete the cluster and everything in it
 ```
 
-The Tilt dashboard is at http://localhost:10350. Ctrl-C stops Tilt but leaves the cluster running.
+The Tilt dashboard is at http://localhost:10350 and the Temporal UI at http://localhost:8233. The
+Temporal dev server keeps its history in memory, so restarting its pod loses all workflows. Ctrl-C stops Tilt but leaves the cluster running.
 `just up` switches your current kubectl context to `kind-factory`.
 
 ## Configuration

@@ -1,0 +1,6 @@
+# What runs on a developer's machine. The namespace is created by `just secrets`.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: factory
+resources:
+  - temporal.yaml
