@@ -6,3 +6,13 @@ resources:
   - ../../base
   - temporal.yaml
   - postgres.yaml
+# The factory's settings for this environment; none of them is a secret
+configMapGenerator:
+  - name: factory-config
+    literals:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - LITELLM_URL=http://litellm:4000
+      - GITHUB_ORG=kodesmithy
+      - GITHUB_APP_ID=6348121
+      - TICKET_BUDGET_USD=0.50
+      - JOB_DEADLINE_SECONDS=900

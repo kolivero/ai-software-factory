@@ -5,6 +5,7 @@ description = "Turns tickets into reviewed draft pull requests with AI agents."
 requires-python = ">=3.13"
 dependencies = [
     "pydantic-settings>=2.16.4",
+    "temporalio>=1.38.0",
 ]
 
 [build-system]

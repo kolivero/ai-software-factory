@@ -1,0 +1,24 @@
+# Runs the workflows. It gets no secrets yet, and never the Anthropic key.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+          # Built from images/factory by Tilt
+          image: factory
+          command: ["python", "-m", "factory.worker"]
+          # The settings that src/factory/config.py reads, provided by each overlay
+          envFrom:
+            - configMapRef:
+                name: factory-config
