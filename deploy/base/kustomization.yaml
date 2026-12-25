@@ -1,0 +1,10 @@
+# What every environment runs. An overlay adds the namespace and whatever is particular to it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - litellm.yaml
+# A change to the file gives the ConfigMap a new name, which restarts LiteLLM with it
+configMapGenerator:
+  - name: litellm-config
+    files:
+      - config.yaml=litellm-config.yaml

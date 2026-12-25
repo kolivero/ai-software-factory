@@ -43,16 +43,26 @@ _cluster:
 secrets:
     #!/usr/bin/env bash
     set -euo pipefail
-    names="ANTHROPIC_API_KEY LITELLM_MASTER_KEY"
+    names="ANTHROPIC_API_KEY LITELLM_MASTER_KEY POSTGRES_PASSWORD"
     for name in $names; do
         grep -qs "^$name=." {{ env_file }} || { echo "$name is missing or empty in {{ env_file }}" >&2; exit 1; }
     done
+    # The password is part of a database URL, where other characters have a meaning of their own
+    grep -qE '^POSTGRES_PASSWORD=[A-Za-z0-9]+$' {{ env_file }} || { echo "POSTGRES_PASSWORD may only hold letters and digits" >&2; exit 1; }
     # Values go through pipes, never through arguments, which other processes can see
     apply() { kubectl --context {{ context }} apply --server-side -f -; }
     kubectl create namespace {{ namespace }} --dry-run=client -o yaml | apply
-    grep -E "^(${names// /|})=" {{ env_file }} |
-        kubectl create secret generic litellm --namespace {{ namespace }} --from-env-file=/dev/stdin --dry-run=client -o yaml |
-        apply
+    # secret NAME KEY...: one Secret per component, holding only the keys it needs
+    secret() {
+        name=$1
+        shift
+        keys="$*"
+        grep -E "^(${keys// /|})=" {{ env_file }} |
+            kubectl create secret generic "$name" --namespace {{ namespace }} --from-env-file=/dev/stdin --dry-run=client -o yaml |
+            apply
+    }
+    secret litellm ANTHROPIC_API_KEY LITELLM_MASTER_KEY POSTGRES_PASSWORD
+    secret postgres POSTGRES_PASSWORD
 
 # Delete the local cluster and everything in it
 down:

@@ -1,11 +1,11 @@
 # ai-software-factory
 
 Turns tickets into draft pull requests with AI agents. Move a card on a GitHub Project board to
-"Ready for agent": one agent writes the code, another reviews it, and a person decides whether to
-merge.
+"Ready for agent": one agent plans the change, another writes the code, a third reviews it, and a
+person decides whether to merge.
 
-**Status:** early development. The Python project and a local cluster running Temporal exist; the
-workflow and the agents do not yet.
+**Status:** early development. The Python project and a local cluster running Temporal and
+LiteLLM exist; the workflow and the agents do not yet.
 
 ## Design
 
@@ -29,8 +29,8 @@ just format   # fix and format the code
 ## Local platform
 
 You also need Docker (running), [kind](https://kind.sigs.k8s.io/), [Tilt](https://tilt.dev/) and
-kubectl. Copy `.env.example` to `.env` and fill in at least `ANTHROPIC_API_KEY` and
-`LITELLM_MASTER_KEY`.
+kubectl. Copy `.env.example` to `.env` and fill in at least `ANTHROPIC_API_KEY`,
+`LITELLM_MASTER_KEY` and `POSTGRES_PASSWORD`.
 
 ```
 just up        # create the cluster, load the secrets and start Tilt
@@ -41,6 +41,19 @@ just down      # delete the cluster and everything in it
 The Tilt dashboard is at http://localhost:10350 and the Temporal UI at http://localhost:8233. The
 Temporal dev server keeps its history in memory, so restarting its pod loses all workflows. Ctrl-C stops Tilt but leaves the cluster running.
 `just up` switches your current kubectl context to `kind-factory`.
+
+Running pods keep the old secrets after `just secrets`, so restart what uses them, such as with
+`kubectl --context kind-factory -n factory rollout restart deployment litellm`. PostgreSQL reads its
+password only when it creates the database: to change it, run `just down` first.
+
+LiteLLM listens on http://localhost:4000, with an admin page at `/ui`. PostgreSQL holds its records,
+which are lost with the cluster. To send a test request to a model, which costs a little:
+
+```
+sed -n 's/^LITELLM_MASTER_KEY=/Authorization: Bearer /p' .env |
+    curl http://localhost:4000/v1/chat/completions -H @- -H 'Content-Type: application/json' \
+    -d '{"model": "coder", "max_tokens": 200, "messages": [{"role": "user", "content": "Say hello"}]}'
+```
 
 ## Configuration
 
