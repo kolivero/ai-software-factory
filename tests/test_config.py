@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from factory.config import Settings
+from factory.config import Settings, load_settings
 
 ENV_EXAMPLE = Path(__file__).parent.parent / ".env.example"
 
@@ -25,7 +25,7 @@ def valid_environment(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_reads_and_converts_every_setting() -> None:
-    settings = Settings()
+    settings = load_settings()
 
     assert settings.temporal_address == "temporal:7233"
     assert str(settings.litellm_url) == "http://litellm:4000/"
@@ -40,7 +40,7 @@ def test_missing_setting_is_an_error(monkeypatch: pytest.MonkeyPatch, name: str)
     monkeypatch.delenv(name)
 
     with pytest.raises(ValidationError, match=name.lower()):
-        Settings()
+        load_settings()
 
 
 @pytest.mark.parametrize("name", VALID)
@@ -48,7 +48,7 @@ def test_empty_setting_is_an_error(monkeypatch: pytest.MonkeyPatch, name: str) -
     monkeypatch.setenv(name, "")
 
     with pytest.raises(ValidationError, match=name.lower()):
-        Settings()
+        load_settings()
 
 
 @pytest.mark.parametrize(
@@ -65,7 +65,7 @@ def test_invalid_value_is_an_error(monkeypatch: pytest.MonkeyPatch, name: str, v
     monkeypatch.setenv(name, value)
 
     with pytest.raises(ValidationError, match=name.lower()):
-        Settings()
+        load_settings()
 
 
 def test_env_example_lists_every_setting_and_holds_no_values() -> None:

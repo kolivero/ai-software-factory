@@ -24,3 +24,9 @@ class Settings(BaseSettings):
     github_app_id: PositiveInt
     ticket_budget_usd: Decimal = Field(gt=0, description="most a single ticket may spend")
     job_deadline_seconds: PositiveInt = Field(description="time limit for one agent Job")
+
+
+def load_settings() -> Settings:
+    """Read the settings from the environment. Use this instead of calling Settings()."""
+    # Pyright expects every field as an argument: it cannot know they come from the environment.
+    return Settings()  # pyright: ignore[reportCallIssue]

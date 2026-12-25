@@ -11,10 +11,11 @@ default:
 test *args:
     uv run pytest {{ args }}
 
-# Check lint rules and formatting without changing anything
+# Check lint rules, formatting and types without changing anything
 lint:
     uv run ruff check .
     uv run ruff format --check .
+    uv run pyright
 
 # Fix what Ruff can fix, and format the code
 format:

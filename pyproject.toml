@@ -22,12 +22,20 @@ line-length = 100
 # pycodestyle, pyflakes, import order, modern syntax, likely bugs, simplifications
 select = ["E", "W", "F", "I", "UP", "B", "SIM"]
 
+# Type checking. Ruff checks style and likely bugs; Pyright checks that the types fit together.
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--strict-markers", "--strict-config"]
 
 [dependency-groups]
 dev = [
+    "pyright[nodejs]>=1.1.414",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]

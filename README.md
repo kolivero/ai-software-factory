@@ -22,7 +22,7 @@ Python version by itself.
 ```
 just          # list the commands
 just test     # run the tests
-just lint     # check lint rules and formatting
+just lint     # check lint rules, formatting and types
 just format   # fix and format the code
 ```
 

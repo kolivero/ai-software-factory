@@ -9,6 +9,7 @@ Turns tickets on a GitHub Project board into reviewed draft pull requests, using
 - Python 3.13, managed with uv. Add packages with `uv add` (`uv add --dev` for tools), never `pip install`, and never edit `uv.lock` by hand.
 - Pydantic checks data that comes from outside the program.
 - Ruff lints and formats. There is no separate formatter or import sorter.
+- Pyright checks types, in standard mode.
 
 ## Layout
 
@@ -19,7 +20,7 @@ The project is named `ai-software-factory`, but the package is `factory`, in `sr
 - Set up: `uv sync`
 - All tests: `just test`
 - Some tests: `just test -k config`
-- Lint and format check, changes nothing: `just lint`
+- Lint, format and type check, changes nothing: `just lint`
 - Fix and format: `just format`
 - Local platform: `just up` (keeps running until Ctrl-C), `just secrets`, `just down`
 
@@ -35,6 +36,7 @@ The project is named `ai-software-factory`, but the package is `factory`, in `sr
 ## Gotchas
 
 - `Settings` reads environment variables only. It does not load `.env`.
+- Get settings with `load_settings()`. Pyright rejects a bare `Settings()`.
 - An empty variable counts as missing.
 - The Anthropic API key is for LiteLLM only. Factory code and agent containers must never receive it.
 - The repository uses SHA-256 git objects: commit ids have 64 characters. Check that a git library supports this before adding it.
