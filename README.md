@@ -5,7 +5,7 @@ Turns tickets into draft pull requests with AI agents. Move a card on a GitHub P
 person decides whether to merge.
 
 **Status:** early development. The Python project and a local cluster running Temporal,
-LiteLLM and an idle worker exist; the workflow and the agents do not yet.
+LiteLLM, an idle worker and a stub receiver exist; the workflow and the agents do not yet.
 
 ## Design
 
@@ -13,6 +13,66 @@ LiteLLM and an idle worker exist; the workflow and the agents do not yet.
 - **Temporal:** runs one durable workflow per ticket, so work survives a crash or restart.
 - **Kubernetes Jobs:** each agent step runs in its own container with a time limit.
 - **LiteLLM:** the gateway to the models, with a spending limit per ticket.
+
+## How a ticket flows
+
+This is the intended flow. Most of it is not built yet: see the status above.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Person
+    participant GitHub
+    participant Receiver
+    participant Temporal
+    participant Worker
+    participant Job as Agent Job
+    participant LiteLLM
+
+    Person->>GitHub: Move card to "Ready for agent"
+    GitHub->>Receiver: Webhook: projects_v2_item
+    Receiver->>Receiver: Verify signature
+    Receiver->>Temporal: Start workflow ticket-{issue number}
+    Note over Receiver,Temporal: One workflow per ticket, so a repeated webhook starts nothing new
+    Temporal->>Worker: Workflow tasks, picked up by the worker
+
+    Worker->>GitHub: Read issue, get short-lived access token
+    Worker->>LiteLLM: Create a key with the ticket's budget
+    Note over Job,LiteLLM: Each agent runs in its own Job and reaches models only through LiteLLM
+
+    Worker->>Job: Run planner
+    Job->>LiteLLM: Model calls
+    Job-->>Worker: Implementation plan
+    Worker->>GitHub: Post plan on the issue
+
+    Worker->>Job: Run coder with the issue and plan
+    Job->>LiteLLM: Model calls
+    Job->>GitHub: Push branch agent/... once tests pass
+    Job-->>Worker: Result
+    Worker->>GitHub: Open draft pull request
+
+    loop Review, at most 2 rounds of changes
+        Worker->>Job: Run reviewer
+        Job->>LiteLLM: Model calls
+        Job-->>Worker: Approve, or a list of comments
+        opt Changes requested
+            Worker->>GitHub: Post comments on the pull request
+            Worker->>Job: Run coder with the comments
+            Job->>LiteLLM: Model calls
+            Job->>GitHub: Push fixes
+            Job-->>Worker: Result
+        end
+    end
+
+    Worker->>GitHub: Move card to "In review"
+    Person->>GitHub: Merge or close the pull request
+    GitHub->>Receiver: Webhook: pull_request closed
+    Receiver->>Temporal: Signal the workflow
+    Temporal->>Worker: Resume the workflow
+    opt Merged
+        Worker->>GitHub: Move card to "Done"
+    end
+```
 
 ## Development
 
@@ -38,7 +98,8 @@ just secrets   # load the secrets again after editing .env
 just down      # delete the cluster and everything in it
 ```
 
-A change under `src/` rebuilds the factory image and replaces the worker. Its local settings are in
+A change under `src/` rebuilds the factory image and replaces the worker and the receiver. The receiver
+answers on http://localhost:8000/healthz. Its local settings are in
 `deploy/overlays/local/kustomization.yaml`.
 
 The Tilt dashboard is at http://localhost:10350 and the Temporal UI at http://localhost:8233. The

@@ -22,6 +22,9 @@ docker_build(
 
 k8s_resource('worker', resource_deps=['temporal'])
 
+# Forwarded to this machine: http://localhost:8000/healthz
+k8s_resource('receiver', port_forwards=['8000:8000'])
+
 # Run the tests again whenever the code changes
 local_resource(
     'tests',

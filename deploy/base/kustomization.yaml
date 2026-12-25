@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - litellm.yaml
   - worker.yaml
+  - receiver.yaml
 # A change to the file gives the ConfigMap a new name, which restarts LiteLLM with it
 configMapGenerator:
   - name: litellm-config
